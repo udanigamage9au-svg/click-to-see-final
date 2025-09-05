@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>For You ❤️</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { --bg:#0b0b12; --accent:#ff4f88; --mint:#00ffcc; --text:#e9e9ef; }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; display:grid; place-items:center; background:radial-gradient(900px 600px at 50% 10%, #131424, #0c0c15 60%, var(--bg) 100%);
+      color:var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+      text-align:center; padding:32px;
+    }
+    a#reveal{
+      display:inline-block; padding:12px 20px; border:2px solid var(--accent); border-radius:999px; color:var(--accent);
+      text-decoration:none; font-weight:700; letter-spacing:.4px; box-shadow:0 8px 24px rgba(255,79,136,.28);
+      transition:transform .12s ease, background .2s ease, color .2s ease, box-shadow .2s ease;
+    }
+    a#reveal:hover{ transform:translateY(-1px); background:rgba(255,79,136,.08); color:#fff; box-shadow:0 12px 32px rgba(255,79,136,.38); }
+
+    .heart{ display:none; margin-top:22px; white-space:pre; line-height:1.06;
+      color:var(--accent); text-shadow:0 0 10px rgba(255,79,136,.55); font-size: clamp(10px, 2vw, 18px);
+      opacity:0; transform:scale(.96) translateY(6px); transition:opacity .5s ease, transform .5s ease;
+    }
+    .heart.show{ display:block; opacity:1; transform:scale(1) translateY(0); }
+
+    .binary-msg, .plain-msg{
+      display:none; margin-top:14px; min-height:1.2em; letter-spacing:2px;
+      text-shadow:0 0 8px rgba(0,255,200,.35);
+    }
+    .binary-msg{ color:var(--mint); font-size: clamp(12px, 2.4vw, 18px); }
+    .plain-msg{ color:var(--accent); font-weight:800; font-size: clamp(16px, 3vw, 28px); letter-spacing:1px; text-transform: lowercase; text-shadow:0 8px 26px rgba(255,79,136,.35);}
+    .fade-in{ animation: fadeIn .6s ease forwards; }
+    .fade-out{ animation: fadeOut .5s ease forwards; }
+    @keyframes fadeIn{ from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:translateY(0)} }
+    @keyframes fadeOut{ from{opacity:1} to{opacity:0} }
+  </style>
+</head>
+<body>
+  <main>
+    <a id="reveal" href="#" aria-label="Open surprise">click me first</a>
+
+    <pre id="heart" class="heart" aria-hidden="true">
+  010101010           010101010
+0101010101010       0101010101010
+01010101010101010   01010101010101010
+0101010101010101010 0101010101010101010
+ 010101010101010101010101010101010101010
+ 010101010101010101010101010101010101010
+  0101010101010101010101010101010101010
+   01010101010101010101010101010101010
+    010101010101010101010101010101010
+     0101010101010101010101010101010
+      01010101010101010101010101010
+       010101010101010101010101010
+        0101010101010101010101010
+         01010101010101010101010
+          010101010101010101010
+           0101010101010101010
+            01010101010101010
+             010101010101010
+              0101010101010
+               01010101010
+                010101010
+                 0101010
+                  01010
+                   010
+                    0
+    </pre>
+
+    <div id="binary" class="binary-msg" aria-live="polite"></div>
+    <div id="plain"  class="plain-msg"  aria-hidden="true">i miss youuu wadee</div>
+  </main>
+
+  <script>
+    const link   = document.getElementById('reveal');
+    const heart  = document.getElementById('heart');
+    const binEl  = document.getElementById('binary');
+    const txtEl  = document.getElementById('plain');
+
+    // Binary for "i miss youuu wadee"
+    const finalBinary = "01101001 00100000 01101101 01101001 01110011 01110011 00100000 01111001 01101111 01110101 01110101 01110101 00100000 01110111 01100001 01100100 01100101 01100101";
+
+    function randomBinaryLike(str){
+      return str.split('').map(ch => ch === ' ' ? ' ' : (Math.random() > 0.5 ? '1':'0')).join('');
+    }
+
+    link.addEventListener('click', (e)=>{
+      e.preventDefault();
+      heart.classList.add('show');
+      link.classList.add('fade-out');
+      setTimeout(()=> link.style.display='none', 450);
+
+      binEl.style.display = 'block';
+      binEl.classList.add('fade-in');
+
+      let ticks = 0;
+      const glitchTimeMs = 1600;
+      const settleTimeMs = 1200;
+      const interval = 90;
+
+      const t = setInterval(()=>{
+        binEl.textContent = randomBinaryLike(finalBinary);
+        ticks += interval;
+        if (ticks >= glitchTimeMs){
+          clearInterval(t);
+          binEl.textContent = finalBinary;
+          setTimeout(()=>{
+            binEl.classList.add('fade-out');
+            setTimeout(()=>{
+              binEl.style.display = 'none';
+              txtEl.style.display = 'block';
+              txtEl.classList.add('fade-in');
+              txtEl.setAttribute('aria-hidden','false');
+            }, 450);
+          }, settleTimeMs);
+        }
+      }, interval);
+    });
+  </script>
+</body>
+</html>
